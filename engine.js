@@ -42,3 +42,5 @@ export function ac({fov=32,bloom=.12,esik=1,env=.7,poz=1,ao=.7,ton='Neutral',isi
   if(ao){const a=new GTAOPass(sc,cam,W,H);a.blendIntensity=ao;a.updateGtaoMaterial({radius:.5,thickness:1,distanceExponent:1,scale:1,samples:12,screenSpaceRadius:false});const gz=a._visibilityCache,geri=a.restoreVisibility.bind(a);let bg;a.restoreVisibility=()=>{geri();sc.background=bg};a.overrideVisibility=()=>{bg=sc.background;sc.background=null;sc.traverse(o=>{gz.set(o,o.visible);if(o.isPoints||o.isLine||o.isSprite||o.material?.transparent||o.material?.transmission)o.visible=false})};comp.addPass(a);a.setSize(W>>1,H>>1)}
   if(bloom)comp.addPass(new UnrealBloomPass(new T.Vector2(W/2,H/2),bloom,.6,esik));
   comp.addPass(new OutputPass());return{ren,sc,cam,comp}}
+// tuval / full-screen 720x1280 drawing canvas for 2D styles: draw on c, then call yeni(). Use with ayar {ao:0,ton:'No',env:0}
+export const tuval=(sc,cam)=>{const m=cv(720,1280,()=>{}),h=20*Math.tan(cam.fov*PI/360),p=add(sc,new T.PlaneGeometry(h*.5625,h),new T.MeshBasicMaterial({map:m}));p.castShadow=false;bak(cam,0,0,10);return{c:m.image.getContext('2d'),p,yeni:()=>{m.needsUpdate=true}}};

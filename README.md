@@ -1,6 +1,6 @@
 # Anatolia Motion Styles
 
-Original 3D motion styles written in plain JavaScript (three.js). No video editor, no AI video model, no GPU needed: every clip below is drawn by code.
+50 original 3D motion styles written in plain JavaScript (three.js). No video editor, no AI video model, no GPU needed: every clip below is drawn by code.
 
 Tamamı kodla çizilen özgün 3D animasyon stilleri. Video programı, yapay zekâ videosu ya da ekran kartı gerekmez.
 
@@ -21,6 +21,10 @@ Tamamı kodla çizilen özgün 3D animasyon stilleri. Video programı, yapay zek
 | **Ahşap oyma**<br>Chip carving<br>`oyma` | **Hat**<br>Reed-pen calligraphy<br>`hat` | **Kâğıt katlama**<br>Miura fold<br>`katlama` | **Hamur açma**<br>Rolling dough<br>`hamur` | **Şeker eritme**<br>Melting candy<br>`seker` |
 | [<img src="docs/v/mahalle.gif" width="150" alt="Toy neighbourhood">](docs/v/mahalle.mp4) | [<img src="docs/v/harita.gif" width="150" alt="Relief map">](docs/v/harita.mp4) | [<img src="docs/v/kesit.gif" width="150" alt="Engine cutaway">](docs/v/kesit.mp4) | [<img src="docs/v/grafik.gif" width="150" alt="Growing chart">](docs/v/grafik.mp4) | [<img src="docs/v/zaman.gif" width="150" alt="Time tunnel">](docs/v/zaman.mp4) |
 | **Minyatür mahalle**<br>Toy neighbourhood<br>`mahalle` | **3D harita**<br>Relief map<br>`harita` | **Makine kesiti**<br>Engine cutaway<br>`kesit` | **Büyüyen grafik**<br>Growing chart<br>`grafik` | **Zaman tüneli**<br>Time tunnel<br>`zaman` |
+| [<img src="docs/v/kagitkukla.gif" width="150" alt="Jointed paper puppet">](docs/v/kagitkukla.mp4) | [<img src="docs/v/kagitkesim.gif" width="150" alt="Layered paper-cut">](docs/v/kagitkesim.mp4) | [<img src="docs/v/kil.gif" width="150" alt="Clay stop-motion">](docs/v/kil.mp4) | [<img src="docs/v/minyatur.gif" width="150" alt="Ottoman miniature">](docs/v/minyatur.mp4) | [<img src="docs/v/golge.gif" width="150" alt="Sunset silhouette">](docs/v/golge.mp4) |
+| **Kâğıt kukla**<br>Jointed paper puppet<br>`kagitkukla` | **Kâğıt kesim**<br>Layered paper-cut<br>`kagitkesim` | **Kil diyalog**<br>Clay stop-motion<br>`kil` | **Minyatür**<br>Ottoman miniature<br>`minyatur` | **Gölge siluet**<br>Sunset silhouette<br>`golge` |
+| [<img src="docs/v/tebesir.gif" width="150" alt="Chalkboard">](docs/v/tebesir.mp4) | [<img src="docs/v/gravur.gif" width="150" alt="Engraved newspaper">](docs/v/gravur.mp4) | [<img src="docs/v/lowpoly.gif" width="150" alt="Low poly">](docs/v/lowpoly.mp4) | [<img src="docs/v/suluboya.gif" width="150" alt="Watercolour">](docs/v/suluboya.mp4) | [<img src="docs/v/neon.gif" width="150" alt="Neon sign">](docs/v/neon.mp4) |
+| **Tebeşir tahta**<br>Chalkboard<br>`tebesir` | **Gravür gazete**<br>Engraved newspaper<br>`gravur` | **Düşük poligon**<br>Low poly<br>`lowpoly` | **Suluboya**<br>Watercolour<br>`suluboya` | **Neon siluet**<br>Neon sign<br>`neon` |
 
 Click a picture for the 5-second video (720x1280, silent). / Videosu için resme dokun.
 
