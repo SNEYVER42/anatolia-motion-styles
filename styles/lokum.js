@@ -2,13 +2,13 @@
 import{T,M,PM,RB,PI,V,add,ahsap,gunes,ss,cl,lerp,rng,hash,bak}from'../engine.js';
 export const ayar={fov:30,env:.65,ao:.7,poz:.95};
 export default({sc,cam})=>{
- sc.background=new T.Color(0x2c1a20);gunes(sc,0xffe9cf,3,-5,7,-3,6,6);sc.add(new T.HemisphereLight(0xffeedd,0x6a3a34,.5));const r=rng(41);
- add(sc,new RB(6.4,.3,8,5,.1),M(0xffffff,.55,0,{map:ahsap(0x6a3d20,0xb07a48)}),0,-.16,0);add(sc,new T.PlaneGeometry(40,40),M(0x3a2028,.9),0,-.32,0,-PI/2);
+ sc.background=new T.Color(0x4a2830);sc.fog=new T.Fog(0x4a2830,14,40);gunes(sc,0xffe9cf,3,-5,7,-3,6,6);sc.add(new T.HemisphereLight(0xffeedd,0x6a3a34,.5));const r=rng(41);
+ add(sc,new RB(6.4,.3,8,5,.1),M(0xffffff,.55,0,{map:ahsap(0x6a3d20,0xb07a48)}),0,-.16,0);add(sc,new T.PlaneGeometry(200,200),M(0x3a2028,.9),0,-.32,0,-PI/2);
  // 3x5 küp; dilimler sırayla ayrılır / bars split one after another
- const NX=3,NZ=6,B=.86,lk=PM(0xe8506e,.34,{sheen:.4,sheenColor:new T.Color(0xffc0cc),clearcoat:.25,clearcoatRoughness:.5,emissive:0xb01638,emissiveIntensity:.16,transparent:true,opacity:.86}),ic=PM(0xf0a0ae,.9,{transparent:true,opacity:.32}),fs=M(0x86a83c,.65),fk=M(0x8c4a35,.7),K=[];
+ const NX=3,NZ=6,B=.86,lk=PM(0xe8506e,.34,{sheen:.4,sheenColor:new T.Color(0xffc0cc),clearcoat:.25,clearcoatRoughness:.5,emissive:0xb01638,emissiveIntensity:.16,transparent:true,opacity:.7}),ic=PM(0xf0a0ae,.9,{transparent:true,opacity:.32}),fs=M(0xd9a45c,.65),fk=M(0x7a3a22,.7),K=[];
  const g=new RB(B*.985,B*.92,B*.985,6,.07),dk=new T.SphereGeometry(1,14,10),pz=M(0xfffafa,1);
  for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++){const o=new T.Group();sc.add(o);const m=add(o,g,lk);m.renderOrder=2;
-  for(let i=0;i<9;i++){const s=.055+.05*r(),f=add(o,dk,i%4==3?fk:fs,(r()-.5)*.6,(r()-.5)*.56,(r()-.5)*.6);f.scale.set(s*1.5,s,s);f.rotation.set(r()*3,r()*3,r()*3);if(i<3){f.position.z=(i-1)*.36||.36;f.castShadow=false}}
+  for(let i=0;i<9;i++){const s=.055+.05*r(),f=add(o,dk,i%4==3?fk:fs,(r()-.5)*.5,(r()-.5)*.5,(r()-.5)*.5);f.scale.set(s*1.5,s,s);f.rotation.set(r()*3,r()*3,r()*3);if(i<3){f.position.z=(i-1)*.29||.29;f.castShadow=false}}
   // pudra şekeri: yüzeye yapışan zerreler
   const P=new T.InstancedMesh(dk,pz,260),O=new T.Object3D();for(let i=0;i<260;i++){const a=r()-.5,b=r()-.5,u=i<170?0:1+(i%4);const h=B*.46+.004,q=B*.4925+.002;u==0?O.position.set(a*.83,h-.002,b*.83):u==1?O.position.set(a*.8,b*.75,q):u==2?O.position.set(a*.8,b*.75,-q):O.position.set(u==3?q:-q,b*.75,a*.8);const s=.005+.011*r()*r();O.scale.set(s,s*.7,s);O.updateMatrix();P.setMatrixAt(i,O.matrix)}P.castShadow=false;o.add(P);K.push({o,x:x-(NX-1)/2,z,e:hash(x,z)-.5,e2:hash(z+5,x)-.5})}
  const TZ=400,toz=new T.InstancedMesh(dk,pz,TZ),TT=Array.from({length:TZ},(_,i)=>({k:i%5,x:(r()-.5)*2.8,vx:(r()-.5)*1.6,vy:.5+1.7*r(),vz:(r()-.5)*2.6,s:.005+.012*r()}));toz.frustumCulled=false;sc.add(toz);

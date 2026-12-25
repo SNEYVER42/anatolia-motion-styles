@@ -2,7 +2,7 @@
 import{T,M,PM,V,RB,PI,add,lat,ahsap,gunes,ss,cl,lerp,rng,fbm,bak,gok}from'../engine.js';
 export const ayar={fov:28,env:.5,ao:.8,bloom:.22,esik:1.15};
 export default({sc,cam})=>{
- sc.background=gok([0,'#101a3a'],[.6,'#2c3f73'],[1,'#0d1430']);const r=rng(8);gunes(sc,0xcfdcff,1.7,-5,8,5,4,5);sc.add(new T.HemisphereLight(0x9fb6ff,0x5a3a28,.7));
+ sc.environmentRotation.y=1.1;sc.background=gok([0,'#101a3a'],[.6,'#2c3f73'],[1,'#0d1430']);const r=rng(8);gunes(sc,0xcfdcff,1.7,-5,8,5,4,5);sc.add(new T.HemisphereLight(0x9fb6ff,0x5a3a28,.7));
  add(sc,new T.CylinderGeometry(9,9,.2,96),M(0xffffff,.45,0,{map:ahsap(0x2e1a10,0x59351d,5)}),0,-1.62,0);const w=M(0xffffff,.4,0,{map:ahsap(0x4a2010,0x7f4323,2)}),al=M(0xe2b04a,.25,1);
  lat(sc,[[0,-1.52],[1.95,-1.52],[2.02,-1.4],[1.92,-1.22],[1.72,-1],[1.62,-.72],[1.66,-.6],[0,-.6]],w,0,96);for(const y of[-1.2,-.64]){add(sc,new T.TorusGeometry(y<-1?1.92:1.65,.045,16,96),al,0,y,0,PI/2)}
  const yk=(x,z)=>-.6+.75*Math.exp(-((x+.25)**2+(z+.25)**2)*.9)+.12*fbm(x*2+3,z*2,3),kr=M(0xf4f8ff,.85),G=new T.CircleGeometry(1.6,64,0,2*PI);{const g=new T.PlaneGeometry(3.4,3.4,110,110).rotateX(-PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i)/1.7,z=p.getZ(i)/1.7;const X=x*Math.sqrt(1-z*z/2)*1.62,Z=z*Math.sqrt(1-x*x/2)*1.62;p.setXYZ(i,X,yk(X,Z),Z)}g.computeVertexNormals();add(sc,g,kr)}
@@ -17,4 +17,4 @@ export default({sc,cam})=>{
  const cm=PM(0xffffff,.02,{transparent:true,opacity:.13,clearcoat:1,side:T.FrontSide,envMapIntensity:.5,depthWrite:false});const kb=new T.SphereGeometry(1.92,96,64,0,2*PI,0,PI*.705),cam_=add(sc,kb,cm,0,.72,0);cam_.castShadow=false;cam_.renderOrder=5;cm.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);outgoingLight=outgoingLight*.6+vec3(.5,.66,1.)*fr*.6;diffuseColor.a=clamp(.02+.5*fr+.5*smoothstep(1.,2.,outgoingLight.b),0.,.85);\n#include <opaque_fragment>`)};
  const N=900,O=new T.Object3D(),k=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),M(0xffffff,.8,0,{emissive:0xbfd0ff,emissiveIntensity:.35}),N),P=Array.from({length:N},()=>({a:r()*2*PI,q:Math.sqrt(r()),y:r(),v:.6+.8*r(),s:.008+.014*r()*r(),f:r()*6}));k.frustumCulled=false;k.castShadow=false;sc.add(k);
  return t=>{const sal=(1-ss(0,1.6,t)),d=1.6*(1-Math.exp(-t*.8))*2.2;P.forEach((p,i)=>{const y01=((p.y-t*.085*p.v+.9*sal*Math.sin(p.f+t*3)*.12)%1+1)%1,y=-.35+y01*2.85,R=Math.sqrt(Math.max(0,1.84**2-(y-.72)**2)),q=p.q*R*.97,a=p.a+d*(1.2-p.q*.6)+.2*Math.sin(t+p.f);const x=Math.cos(a)*q,z=Math.sin(a)*q;O.position.set(x,y,z);O.scale.setScalar(y<yk(x,z)+.02?0:p.s);O.updateMatrix();k.setMatrixAt(i,O.matrix)});k.instanceMatrix.needsUpdate=true;
- const s=lerp(-.42,.42,ss(-.8,5.8,t));bak(cam,Math.sin(s)*12.4,3.2,Math.cos(s)*12.4,0,.38,0)}}
+ const s=lerp(-.42,.42,ss(-.8,5.8,t));bak(cam,Math.sin(s)*13.6,3.5,Math.cos(s)*13.6,0,.38,0)}}
