@@ -4,6 +4,10 @@
 
 Tamamı kodla çizilen özgün 3D animasyon stilleri. Video programı, yapay zekâ videosu ya da ekran kartı gerekmez.
 
+[<img src="docs/tanitim.jpg" width="270" alt="Trailer: 50 scenes, 0 real footage">](https://github.com/SNEYVER42/anatolia-motion-styles/releases/download/tanitim/tanitim.mp4)
+
+**Trailer / Tanıtım (39 s):** click the picture. / Resme tıkla.
+
 | [<img src="docs/v/cini.gif" width="150" alt="Tile wall">](docs/v/cini.mp4) | [<img src="docs/v/ebru.gif" width="150" alt="Paper marbling">](docs/v/ebru.mp4) | [<img src="docs/v/kilim.gif" width="150" alt="Rug weaving">](docs/v/kilim.mp4) | [<img src="docs/v/bakir.gif" width="150" alt="Hammered copper">](docs/v/bakir.mp4) | [<img src="docs/v/karagoz.gif" width="150" alt="Shadow play">](docs/v/karagoz.mp4) |
 |:-:|:-:|:-:|:-:|:-:|
 | **Çini**<br>Tile wall<br>`cini` | **Ebru**<br>Paper marbling<br>`ebru` | **Kilim**<br>Rug weaving<br>`kilim` | **Bakır dövme**<br>Hammered copper<br>`bakir` | **Gölge oyunu**<br>Shadow play<br>`karagoz` |
