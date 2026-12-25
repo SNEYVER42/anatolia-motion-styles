@@ -1,5 +1,5 @@
 // node render.mjs still cini,ebru [0.5,2.5,4.5]  -> out/<style>.jpg (strip)
-// node render.mjs video cini,ebru               -> out/<style>.mp4   (SIZE=720x1280 FPS=30)
+// node render.mjs video cini,ebru               -> out/<style>.mp4   (SIZE=720x1280 FPS=30, part of it: START=2 FRAMES=20)
 import http from'http';import fs from'fs';import path from'path';import{execFileSync,spawn}from'child_process';import puppeteer from'puppeteer-core';
 const[is,ad,zaman]=process.argv.slice(2),K=path.resolve('.'),tip={'.html':'text/html','.js':'text/javascript'},[w,h]=(process.env.SIZE||'720x1280').split('x'),FPS=+process.env.FPS||30;
 if(!['still','video'].includes(is)||!ad){console.log('usage: node render.mjs still|video <style,style> [times]');process.exit(1)}
@@ -11,6 +11,6 @@ await p.goto(`http://127.0.0.1:${sv.address().port}/scene.html?s=${s}&w=${w}&h=$
 if(await p.evaluate('window.hata')){hata=1;await p.close();continue}
 const sure=await p.evaluate('sure'),al=async t=>Buffer.from((await p.evaluate(`seek(${t})`)).split(',')[1],'base64');
 if(is=='still'){const L=(zaman||'0.5,2.5,4.5').split(',');for(const[i,t]of L.entries()){fs.writeFileSync(`out/_${s}${i}.jpg`,await al(+t));n++}execFileSync('ffmpeg',['-loglevel','error','-y','-i',`out/_${s}%d.jpg`,'-vf',`tile=${L.length}x1`,'-frames:v','1','-update','1',`out/${s}.jpg`]);for(const i of L.keys())fs.unlinkSync(`out/_${s}${i}.jpg`)}
-else{const f=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',FPS,'-c:v','mjpeg','-i','-','-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','20','-preset','slow','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',`out/${s}.mp4`],{stdio:['pipe','inherit','inherit']}),son=new Promise(r=>f.on('close',r));for(let i=0;i<Math.round(sure*FPS);i++){if(!f.stdin.write(await al(i/FPS)))await new Promise(r=>f.stdin.once('drain',r));n++}f.stdin.end();if(await son)hata=1}
+else{const f=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',FPS,'-c:v','mjpeg','-i','-','-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','20','-preset','slow','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',`out/${s}.mp4`],{stdio:['pipe','inherit','inherit']}),son=new Promise(r=>f.on('close',r));const b0=Math.round((+process.env.START||0)*FPS),b1=+process.env.FRAMES?b0+ +process.env.FRAMES:Math.round(sure*FPS);for(let i=b0;i<b1;i++){if(!f.stdin.write(await al(i/FPS)))await new Promise(r=>f.stdin.once('drain',r));n++}f.stdin.end();if(await son)hata=1}
 console.log(s,n+' frames',((Date.now()-t0)/1000/n).toFixed(2)+' s/frame');await p.close()}
 await br.close();sv.close();process.exit(hata);

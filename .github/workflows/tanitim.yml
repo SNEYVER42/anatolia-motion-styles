@@ -1,0 +1,33 @@
+# Draws the trailer clips at 1440x2560 on 8 runners and joins them (release "tanitim")
+name: tanitim
+on: {push: {branches: [main], paths: ['tanitim/**']}}
+permissions: {contents: write}
+concurrency: {group: tanitim, cancel-in-progress: true}
+jobs:
+  ciz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {n: [0,1,2,3,4,5,6,7]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (npm ci --silent; pip install -q imageio-ffmpeg) & k=$!
+          for i in 1 2 3 4 5; do sudo timeout 60 sh -c 'apt-get update -qq && apt-get install -y -qq mesa-vulkan-drivers' >/dev/null && break; done; wait $k
+          echo "VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)" >> $GITHUB_ENV
+          mkdir -p ~/b; ln -s $(python3 -c 'import imageio_ffmpeg as i;print(i.get_ffmpeg_exe())') ~/b/ffmpeg; echo ~/b >> $GITHUB_PATH
+      - run: jq -r --argjson n ${{ matrix.n }} 'to_entries[]|select(.key%8==$n)|.value|@tsv' tanitim/liste.json | while read -r s t f; do START=$t FRAMES=$f SIZE=1440x2560 node render.mjs video "$s" </dev/null || exit 1; done
+      - uses: actions/upload-artifact@v4
+        with: {name: "k-${{ matrix.n }}", path: out/*.mp4, retention-days: 3}
+  birlestir:
+    needs: ciz
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "k-*", path: k, merge-multiple: true}
+      - run: |
+          pip install -q imageio-ffmpeg opencv-python-headless numpy pillow
+          mkdir -p ~/b; ln -s $(python3 -c 'import imageio_ffmpeg as i;print(i.get_ffmpeg_exe())') ~/b/ffmpeg; PATH=~/b:$PATH python3 tanitim/kurgu.py k tanitim.mp4
+          gh release create tanitim -t "Trailer / Tanıtım" -n "50 styles, 0 real footage." 2>/dev/null || true; gh release upload tanitim tanitim.mp4 --clobber
+        env: {GH_TOKEN: "${{ github.token }}"}
