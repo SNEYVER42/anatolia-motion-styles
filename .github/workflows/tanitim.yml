@@ -28,6 +28,6 @@ jobs:
         with: {pattern: "k-*", path: k, merge-multiple: true}
       - run: |
           pip install -q imageio-ffmpeg opencv-python-headless numpy pillow
-          mkdir -p ~/b; ln -s $(python3 -c 'import imageio_ffmpeg as i;print(i.get_ffmpeg_exe())') ~/b/ffmpeg; PATH=~/b:$PATH python3 tanitim/kurgu.py k tanitim.mp4
-          gh release create tanitim -t "Trailer / Tanıtım" -n "50 styles, 0 real footage." 2>/dev/null || true; gh release upload tanitim tanitim.mp4 --clobber
+          mkdir -p ~/b; ln -s $(python3 -c 'import imageio_ffmpeg as i;print(i.get_ffmpeg_exe())') ~/b/ffmpeg; export PATH=~/b:$PATH; python3 tanitim/kurgu.py k tanitim.mp4; DIL=en python3 tanitim/kurgu.py k trailer-en.mp4
+          gh release create tanitim -t "Trailer / Tanıtım" -n "50 styles, 0 real footage." 2>/dev/null || true; gh release upload tanitim tanitim.mp4 trailer-en.mp4 --clobber
         env: {GH_TOKEN: "${{ github.token }}"}

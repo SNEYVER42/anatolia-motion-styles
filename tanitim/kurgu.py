@@ -1,8 +1,10 @@
-# 50 klibi tek videoda birleştirir / joins the 50 clips into one trailer: python3 kurgu.py <klip klasörü> <çıktı.mp4> [W H]
-import sys,json,re,subprocess,cv2,numpy as np
+# 50 klibi tek videoda birleştirir / joins the 50 clips into one trailer: python3 kurgu.py <klip klasörü> <çıktı.mp4> [W H] (DIL=en: English)
+import os,sys,json,re,subprocess,cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 D,CIK=sys.argv[1:3];W,H=(int(x) for x in sys.argv[3:5]) if len(sys.argv)>4 else (1440,2560);k=W/1440
 L=json.load(open('tanitim/liste.json'));AD={m[2]:(m[0],m[1]) for m in re.findall(r'\*\*(.+?)\*\*<br>(.+?)<br>`(\w+)`',open('README.md').read())}
+EN=os.environ.get('DIL')=='en'
+Y=dict(s1='How many of these',s2='50 scenes are real?',a1='Halfway there.',a2="What's your guess?",h='All drawn by code.',k1='50 styles, free',k2='Open source') if EN else dict(s1='Bu 50 sahnenin',s2='kaçı gerçek çekim?',a1='Yarısı bitti.',a2='Tahminin kaç?',h='Hepsi kodla çizildi.',k1='50 stil, ücretsiz',k2='Kodları herkese açık')
 def F(s,w=800):
     f=ImageFont.truetype('tanitim/Montserrat.ttf',round(s*k));f.set_variation_by_axes([w]);return f
 def kat(ciz):
@@ -23,11 +25,11 @@ ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt
 yaz=lambda f:ff.stdin.write(f.tobytes())
 # altta yazıyı okutan koyuluk
 go=np.interp(np.arange(H)/H,[.62,.74,1],[1,.62,.5]).astype(np.float32)[:,None,None]
-soru=kat(lambda d:(orta(d,400,'Bu 50 sahnenin',F(112)),orta(d,540,'kaçı gerçek çekim?',F(124),'#ffd23f')))
-ara=kat(lambda d:(orta(d,400,'Yarısı bitti.',F(112)),orta(d,540,'Tahminin kaç?',F(124),'#ffd23f')))
+soru=kat(lambda d:(orta(d,400,Y['s1'],F(112)),orta(d,540,Y['s2'],F(124),'#ffd23f')))
+ara=kat(lambda d:(orta(d,400,Y['a1'],F(112)),orta(d,540,Y['a2'],F(124),'#ffd23f')))
 for i,(s,_,n) in enumerate(L):
     R=oku(f'{D}/{s}.mp4');assert len(R)==n,(s,len(R),n)
-    et=kat(lambda d:(d.text((96*k,1850*k),f'{i+1}/50',font=F(66),fill='#ffd23f',anchor='ls'),d.text((96*k,1960*k),AD[s][0],font=F(104),fill='#fff',anchor='ls'),d.text((100*k,2030*k),AD[s][1],font=F(48,600),fill='#ffffffd0',anchor='ls')))
+    et=kat(lambda d:(d.text((96*k,1850*k),f'{i+1}/50',font=F(66),fill='#ffd23f',anchor='ls'),d.text((96*k,1960*k),AD[s][EN],font=F(104),fill='#fff',anchor='ls'),d.text((100*k,2030*k),AD[s][not EN],font=F(48,600),fill='#ffffffd0',anchor='ls')))
     for f in R:
         f=cv2.resize(f,(W,H),interpolation=cv2.INTER_AREA) if f.shape[1]!=W else f
         f=(f*go).astype(np.uint8);bind(f,et)
@@ -44,8 +46,8 @@ for s,_,_ in L:
         h,w=f.shape[:2];ch=round(w*KY/KX);y=round((h-ch)*.47);R.append(cv2.resize(f[y:y+ch],(KX,KY),interpolation=cv2.INTER_AREA))
     T.append(R)
 sira=np.argsort([(i%5-2)**2*4+(i//5-4.5)**2 for i in range(50)]);bas={int(j):n*.55 for n,j in enumerate(sira)}
-sifir=kat(lambda d:orta(d,1130,'0',F(760,900),'#ffd23f'));hep=kat(lambda d:orta(d,1600,'Hepsi kodla çizildi.',F(116)))
-son=kat(lambda d:(orta(d,1010,'50 stil, ücretsiz',F(138),'#ffd23f'),orta(d,1190,'Kodları herkese açık',F(92)),orta(d,1420,'github.com/SNEYVER42/',F(80,700)),orta(d,1530,'anatolia-motion-styles',F(80,700))))
+sifir=kat(lambda d:orta(d,1130,'0',F(760,900),'#ffd23f'));hep=kat(lambda d:orta(d,1600,Y['h'],F(116)))
+son=kat(lambda d:(orta(d,1010,Y['k1'],F(138),'#ffd23f'),orta(d,1190,Y['k2'],F(92)),orta(d,1420,'GitHub',F(72,600)),orta(d,1535,'anatolia-motion-styles',F(96))))
 u=lambda t,a,b:min(1,max(0,(t-a)/(b-a)));KA=np.zeros((H,W,3),np.uint8)
 for t in range(210):
     f=KA.copy()
