@@ -19,7 +19,7 @@ def oku(yol):
         ok,f=c.read()
         if not ok:return R
         R.append(f)
-ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','19','-preset','medium','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',CIK],stdin=subprocess.PIPE)
+ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-i','tanitim/ses.m4a','-map','0:v','-map','1:a','-c:a','copy','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','19','-preset','medium','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',CIK],stdin=subprocess.PIPE)
 yaz=lambda f:ff.stdin.write(f.tobytes())
 # altta yazıyı okutan koyuluk
 go=np.interp(np.arange(H)/H,[.62,.74,1],[1,.62,.5]).astype(np.float32)[:,None,None]
@@ -45,9 +45,9 @@ for s,_,_ in L:
     T.append(R)
 sira=np.argsort([(i%5-2)**2*4+(i//5-4.5)**2 for i in range(50)]);bas={int(j):n*.55 for n,j in enumerate(sira)}
 sifir=kat(lambda d:orta(d,1130,'0',F(760,900),'#ffd23f'));hep=kat(lambda d:(orta(d,1600,'Hepsi kodla çizildi.',F(116)),orta(d,1735,'All drawn by code.',F(82,700))))
-son=kat(lambda d:(orta(d,960,'50 stil, ücretsiz',F(138),'#ffd23f'),orta(d,1105,'50 styles, free',F(96,700)),orta(d,1400,'GitHub',F(72,600)),orta(d,1515,'anatolia-motion-styles',F(96))))
+son=kat(lambda d:(orta(d,900,'Yorumlara',F(110)),orta(d,1050,'50 SAHNE',F(190,900),'#ffd23f'),orta(d,1200,'yaz, depoyu göndereyim.',F(98)),orta(d,1410,'Comment "50 SAHNE"',F(80,700)),orta(d,1515,"and I'll send you the repo.",F(80,700))))
 u=lambda t,a,b:min(1,max(0,(t-a)/(b-a)));KA=np.zeros((H,W,3),np.uint8)
-for t in range(210):
+for t in range(255):
     f=KA.copy()
     for j,R in enumerate(T):
         g=u(t,bas[j]-1,bas[j]+5)
