@@ -32,7 +32,7 @@ for i,(s,_,n) in enumerate(L):
         f=cv2.resize(f,(W,H),interpolation=cv2.INTER_AREA) if f.shape[1]!=W else f
         f=(f*go).astype(np.uint8);bind(f,et)
         if i<3:bind(f,soru)
-        if 24<=i<28:bind(f,ara)
+        if 32<=i<35:bind(f,ara)
         yaz(f)
 # hepsi bir arada: 5 x 10
 KX,KY=W//5,H//10;T=[]
