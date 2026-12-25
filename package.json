@@ -1,0 +1,1 @@
+{"name":"anatolia-motion-styles","version":"0.1.0","description":"Original 3D motion styles rendered with code, no video editor needed","type":"module","license":"MIT","scripts":{"still":"node render.mjs still","video":"node render.mjs video"},"dependencies":{"puppeteer-core":"^26.3.0","three":"^0.170.0"}}

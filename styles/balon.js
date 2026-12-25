@@ -1,0 +1,22 @@
+// Kapadokya: peribacalarının üstünde sıcak hava balonları, gün doğumu / hot-air balloons over fairy chimneys at sunrise
+import{T,M,V,RB,PI,add,gok,gunes,ss,cl,lerp,rng,fbm,noise,bak,cv}from'../engine.js';
+export const ayar={fov:34,env:.35,ao:.6,bloom:.25,esik:.95};
+export default({sc,cam})=>{
+ sc.background=gok([0,'#5f86b8'],[.35,'#f0b79a'],[.52,'#ffd9a0'],[1,'#f3b98f']);sc.fog=new T.Fog(0xf5c39c,22,120);const g=gunes(sc,0xffc58a,3.6,-22,13,-6,34,3);g.shadow.normalBias=.08;sc.add(new T.HemisphereLight(0xbfd2f2,0xc78a64,1.1));const r=rng(19);
+ const yk=(x,z)=>{const v=ss(3,16,Math.abs(x+3*Math.sin(z*.09)));return 7.5*v*(.45+fbm(x*.07+5,z*.07,4))+1.1*fbm(x*.3,z*.3,3)-1+ss(-50,-90,z)*9*fbm(x*.03,3,3)};
+ const N=260,G=new T.PlaneGeometry(130,150,N,N).rotateX(-PI/2).translate(0,0,-50),p=G.attributes.position,c=new Float32Array(p.count*3),A=new T.Color(0xf0cfa8),B=new T.Color(0xc8805c),D=new T.Color(0x8d8a52);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=yk(x,z);p.setY(i,y);const k=.5+.5*Math.sin(y*3.2+noise(x*.3,z*.3)*2),C=A.clone().lerp(B,k*.75).lerp(D,ss(.55,.75,noise(x*.35+40,z*.35))*ss(3.4,.4,y)*.7);C.toArray(c,i*3)}G.setAttribute('color',new T.BufferAttribute(c,3));G.computeVertexNormals();add(sc,G,M(0xffffff,.95,0,{vertexColors:true}));
+ // peribacaları
+ const tas=M(0xffffff,.95,0,{vertexColors:true}),kap=M(0x6d4a3c,.9),del=M(0x3a2018,1);
+ for(let i=0;i<64;i++){const z=8-i*1.35-r()*2,x=(r()<.5?-1:1)*(2.6+r()*11)-3*Math.sin(z*.09),h=2+r()*3.6,w=.55+.5*r(),o=new T.Group();o.position.set(x,yk(x,z)-.4,z);o.rotation.set((r()-.5)*.1,r()*6,(r()-.5)*.1);sc.add(o);
+  {const n=new T.SplineCurve([[w*1.5,0],[w*1.1,h*.22],[w*.82,h*.5],[w*.62,h*.75],[w*.36,h]].map(a=>new T.Vector2(...a))).getPoints(26),g2=new T.LatheGeometry(n,32),q2=g2.attributes.position,c2=new Float32Array(q2.count*3);for(let j=0;j<q2.count;j++){const X=q2.getX(j),Y=q2.getY(j),Z=q2.getZ(j),an=Math.atan2(Z,X),s=1+.16*(noise(Math.cos(an)*2+i*7,Math.sin(an)*2+Y*.7)-.5)+.05*Math.sin(an*7+i);q2.setXYZ(j,X*s,Y,Z*s);A.clone().lerp(B,.5+.5*Math.sin(Y*4+i)*.8).toArray(c2,j*3)}g2.setAttribute('color',new T.BufferAttribute(c2,3));g2.computeVertexNormals();add(o,g2,tas)}
+  const k=add(o,new T.SphereGeometry(w*.62,24,16),kap,0,h+.06,0);k.scale.set(1,.55+.4*r(),1);if(i%3==0)for(let j=0;j<2;j++){const d=add(o,new T.CircleGeometry(.13,16),del,0,h*(.34+.2*j),w*(1.0-.17*j));d.scale.y=1.5}}
+ // balonlar
+ const RN=[['#d62828','#f7e7ce'],['#1d4e89','#f6ae2d'],['#2a9d8f','#e9c46a'],['#7b2cbf','#ffb703'],['#e76f51','#264653'],['#f77f00','#003049']],BL=[];
+ const pr=new T.SplineCurve([[.02,2.32],[.7,2.2],[1.22,1.72],[1.36,1.1],[1.16,.42],[.7,-.32],[.34,-.82]].map(a=>new T.Vector2(...a))).getPoints(48);
+ for(let i=0;i<17;i++){const o=new T.Group(),g=new T.LatheGeometry(pr,96),q=g.attributes.position,[a,b]=RN[i%6];for(let j=0;j<q.count;j++){const x=q.getX(j),y=q.getY(j),z=q.getZ(j),s=1+.035*Math.abs(Math.sin(g.attributes.uv.getX(j)*16*PI));q.setXYZ(j,x*s,y,z*s)}g.computeVertexNormals();
+  const map=cv(1024,512,(c,w,h)=>{const n=16,e=w/n;c.fillStyle=b;c.fillRect(0,0,w,h);c.fillStyle=a;for(let k=0;k<n;k+=2){c.beginPath();const L=[],X=y=>i%3==1?y/h*e*3:i%3==0&&y>h*.24&&y<h*.52?e*.9*Math.abs(((y/h-.24)/.07)%2-1):0;for(let y=0;y<=h;y+=2)L.push([k*e+X(y),y]);for(const D of[-w,0]){c.beginPath();L.forEach(([x,y])=>c.lineTo(x+D,y));[...L].reverse().forEach(([x,y])=>c.lineTo(x+e+D,y));c.fill()}}c.fillStyle=a;c.fillRect(0,h*.9,w,h);c.fillRect(0,0,w,h*.05)});
+  const m=add(o,g,new T.MeshStandardMaterial({map,roughness:.6,side:T.DoubleSide,emissive:0xff9a4a,emissiveIntensity:.06}));
+  const sp=add(o,new RB(.42,.32,.42,3,.05),M(0x7a4a24,.9),0,-1.72,0);for(const[X,Z]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const l=add(o,new T.CylinderGeometry(.009,.009,.82,5),del,X*.25,-1.19,Z*.25);l.rotation.set(Z*.13,0,-X*.13)}
+  const al=add(o,new T.ConeGeometry(.08,.42,12),new T.MeshBasicMaterial({color:new T.Color(4,1.7,.4)}),0,-1.05,0);al.castShadow=false;sc.add(o);const yakin=i<3,z=[-3.5,-9,-14][i]??-16-r()*46;BL.push({o,m,al,x:[1.35,-3.1,4.4][i]??(r()-.5)*(14-z*.5),y:[2.6,6.2,10.2][i]??5+r()*13,z,v:.35+.4*r(),f:r()*9,s:1})}
+ return t=>{BL.forEach(({o,m,al,x,y,z,v,f},i)=>{o.position.set(x+.25*Math.sin(t*.5+f),y+v*t,z);o.rotation.set(.02*Math.sin(t*.9+f),f+t*.09,.025*Math.sin(t*.7+f*2));const a=ss(.2,.5,Math.sin(t*1.9+f*3));al.scale.set(a,a*(1+.2*Math.sin(t*40+f)),a);al.visible=a>.02;m.material.emissiveIntensity=.05+.4*a});
+ const s=t/5;bak(cam,lerp(-1.4,1,s),lerp(3.1,5.1,s),lerp(13,8.6,s),lerp(.2,.6,s),lerp(4.3,6.2,s),-12)}}

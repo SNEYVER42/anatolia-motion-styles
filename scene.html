@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}</style>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import{ac}from'./engine.js';
+const s=new URLSearchParams(location.search).get('s');
+try{const m=await import(`./styles/${s}.js`),E=ac(m.ayar||{}),kare=await m.default(E);document.body.append(E.ren.domElement);
+window.sure=m.sure||5;window.seek=t=>{kare(t);E.comp.render();return E.ren.domElement.toDataURL('image/jpeg',.94)};window.ready=1}catch(e){window.hata=1;console.error(e.stack||e)}
+</script>

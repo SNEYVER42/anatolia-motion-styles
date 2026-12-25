@@ -1,1 +1,46 @@
-# anatolia-motion-styles
+# Anatolia Motion Styles
+
+Original 3D motion styles written in plain JavaScript (three.js). No video editor, no AI video model, no GPU needed: every clip below is drawn by code.
+
+Tamamı kodla çizilen özgün 3D animasyon stilleri. Video programı, yapay zekâ videosu ya da ekran kartı gerekmez.
+
+| [<img src="docs/v/cini.gif" width="150" alt="Tile wall">](docs/v/cini.mp4) | [<img src="docs/v/ebru.gif" width="150" alt="Paper marbling">](docs/v/ebru.mp4) | [<img src="docs/v/kilim.gif" width="150" alt="Rug weaving">](docs/v/kilim.mp4) | [<img src="docs/v/bakir.gif" width="150" alt="Hammered copper">](docs/v/bakir.mp4) | [<img src="docs/v/karagoz.gif" width="150" alt="Shadow play">](docs/v/karagoz.mp4) |
+|:-:|:-:|:-:|:-:|:-:|
+| **Çini**<br>Tile wall<br>`cini` | **Ebru**<br>Paper marbling<br>`ebru` | **Kilim**<br>Rug weaving<br>`kilim` | **Bakır dövme**<br>Hammered copper<br>`bakir` | **Gölge oyunu**<br>Shadow play<br>`karagoz` |
+| [<img src="docs/v/lokum.gif" width="150" alt="Turkish delight">](docs/v/lokum.mp4) | [<img src="docs/v/pres.gif" width="150" alt="Hydraulic press">](docs/v/pres.mp4) | [<img src="docs/v/balon.gif" width="150" alt="Cappadocia balloons">](docs/v/balon.mp4) | [<img src="docs/v/ferro.gif" width="150" alt="Ferrofluid">](docs/v/ferro.mp4) | [<img src="docs/v/kure.gif" width="150" alt="Snow globe">](docs/v/kure.mp4) |
+| **Lokum kesimi**<br>Turkish delight<br>`lokum` | **Hidrolik pres**<br>Hydraulic press<br>`pres` | **Balonlar**<br>Cappadocia balloons<br>`balon` | **Mıknatıslı sıvı**<br>Ferrofluid<br>`ferro` | **Kar küresi**<br>Snow globe<br>`kure` |
+
+Click a picture for the 5-second video (720x1280, silent). / Videosu için resme dokun.
+
+## Use / Kullanım
+
+```bash
+npm install
+node render.mjs still kilim 1,3,5      # test frames / deneme kareleri -> out/kilim.jpg
+node render.mjs video kilim            # out/kilim.mp4
+SIZE=1440x2560 node render.mjs video kilim
+```
+
+Needs Node 20+, Chrome (`CHROME=/path/to/chrome`) and ffmpeg.
+
+**Free rendering on GitHub / GitHub'da ücretsiz çizim:** fork the repo, enable Actions, write style names into `render.txt` and push. Videos land in `docs/v`.
+
+## Add a style / Stil ekle
+
+One file in `styles/`:
+
+```js
+import {M, RB, add, gunes, bak} from '../engine.js';
+export const ayar = {fov: 30};
+export default ({sc, cam}) => {
+  gunes(sc, 0xffffff, 3, -5, 8, 6);
+  const box = add(sc, new RB(1, 1, 1, 5, .1), M(0xd62828));
+  return t => { box.rotation.y = t; bak(cam, 0, 2, 6); };
+};
+```
+
+`t` is the time in seconds. The same `t` must always give the same picture, so frames can be drawn in any order.
+
+## Licence / Lisans
+
+[MIT](LICENSE): free for personal and commercial work, keep the copyright notice. / Ücretsiz, ticari kullanım serbest; lisans yazısı korunur. Uses [three.js](https://threejs.org) (MIT).
