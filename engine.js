@@ -22,7 +22,8 @@ export const M=(color,roughness=.8,metalness=0,o={})=>new T.MeshStandardMaterial
 export const PM=(color,roughness=.4,o={})=>new T.MeshPhysicalMaterial({color,roughness,...o});
 export const add=(p,g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const a=new T.Mesh(g,m);a.position.set(x,y,z);a.rotation.set(rx,ry,rz);a.castShadow=a.receiveShadow=true;p.add(a);return a};
 export const lat=(p,P,m,y=0,n=96)=>add(p,new T.LatheGeometry(P.map(a=>new T.Vector2(...a)),n),m,0,y);
-export const cv=(w,h,f,renk=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(renk)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+// willReadFrequently: software canvas; the GPU one breaks radial gradients on Mesa
+export const cv=(w,h,f,renk=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d',{willReadFrequently:true}),w,h);const t=new T.CanvasTexture(c);if(renk)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 export const gok=(...L)=>cv(16,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);L.forEach(([u,r])=>g.addColorStop(u,r));c.fillStyle=g;c.fillRect(0,0,w,h)});
 // ahşap dokusu / procedural wood
 export const ahsap=(a,b,s=1)=>{const A=new T.Color(a),B=new T.Color(b);return cv(256,1024,(c,w,h)=>{const d=c.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x/w*6+s*9,v=y/h*3,n=fbm(u*1.6,v*.7,4),k=cl(.5+.5*Math.sin((u+n*3)*7))*.55+.45*noise(u*30,v*5),i=(y*w+x)*4,C=A.clone().lerp(B,k).convertLinearToSRGB();d.data[i]=C.r*255;d.data[i+1]=C.g*255;d.data[i+2]=C.b*255;d.data[i+3]=255}c.putImageData(d,0,0)})};

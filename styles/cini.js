@@ -16,5 +16,5 @@ export default({sc,cam})=>{
  const on=new T.MeshPhysicalMaterial({map,roughness:.22,clearcoat:1,clearcoatRoughness:.06,bumpMap:sir,bumpScale:1.6}),yan=M(0xd9c7a8,.9),geo=new T.BoxGeometry(.985,.985,.09);
  add(sc,new T.PlaneGeometry(14,18),M(0x5d5347,.95,0,{bumpMap:sir,bumpScale:4}),0,0,-.06);
  const K=[],N=7,R=11;for(let j=0;j<R;j++)for(let i=0;i<N;i++){const m=add(sc,geo,[yan,yan,yan,yan,on,yan]),x=i-(N-1)/2,y=j-(R-1)/2;K.push({m,x,y,b:-.75+Math.hypot(x,y)*.66+hash(i,j)*.45,e:hash(j+9,i)-.5})}
- return t=>{for(const{m,x,y,b,e}of K){const u=cl((t-b)/.95),k=1-Math.pow(1-u,3),z=1-k;m.visible=u>0;m.position.set(x+z*e*2.4,y+z*1.6,z*4.6+.0+(u<1?0:0));m.rotation.set(-z*PI*1.15,z*e*4,z*e*2);m.scale.setScalar(Math.min(1,u*6))}
+ return t=>{for(const{m,x,y,b,e}of K){const u=cl((t-b)/.95),k=1-Math.pow(1-u,3),z=1-k;m.visible=u>0;m.position.set(x+z*e*2.4,y+z*1.6,z*2.6);m.rotation.set(-z*PI*1.15,z*e*4,z*e*2);m.scale.setScalar(Math.min(1,u*6))}
  const s=ss(0,5,t);g.position.x=lerp(-7,6,s);bak(cam,lerp(-4.6,2.2,s),lerp(-3.4,.6,s),lerp(5.6,9.6,s),lerp(-.4,.1,s),lerp(.2,0,s),0)}}
