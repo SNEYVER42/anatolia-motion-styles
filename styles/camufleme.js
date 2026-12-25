@@ -1,0 +1,19 @@
+// Cam üfleme: kızgın cam şişer, vazoya dönüşüp soğur / molten glass inflates into a vase and cools down
+import{T,M,PM,PI,add,lat,cam as C,gunes,ss,cl,lerp,rng,bak,gok}from'../engine.js';
+export const ayar={fov:30,env:.7,ao:0,bloom:.3,esik:1,isik:'studyo'};
+export default({sc,cam})=>{
+ sc.background=gok([0,'#0c0a10'],[.55,'#2a1512'],[1,'#120b0c']);gunes(sc,0xffe3c4,1.6,-5,7,6,6,5);const L=new T.PointLight(0xff6a20,30,14);sc.add(L);const r=rng(5);
+ // fırın ağzı
+ {const f=add(sc,new T.CircleGeometry(1.5,64),new T.MeshBasicMaterial({color:new T.Color(1.5,.42,.06)}),3.6,5.2,-9);f.castShadow=false;add(sc,new T.TorusGeometry(1.65,.34,20,64),M(0x4a3630,.9),3.6,5.2,-9);const p=new T.PointLight(0xff7a2a,40,16);p.position.set(3.6,5.2,-7);sc.add(p);add(sc,new T.PlaneGeometry(40,30),M(0x3a2a26,.95),0,4,-9.6)}
+ const gr=new T.Group();sc.add(gr);gr.position.y=.4;const boru=M(0xb9c0c6,.28,1);add(gr,new T.CylinderGeometry(.075,.075,7,28),boru,0,5.6,0);add(gr,new T.CylinderGeometry(.11,.11,.5,28),M(0x8a4a26,.6),0,5.4,0);
+ // kesit: s 0..1 alttan yukarı
+ const A=s=>.42*Math.sqrt(Math.max(0,1-Math.pow(2*s-1,2)))+.0,B=s=>{const k=[[0,0],[.02,.62],[.1,.98],[.28,1.38],[.45,1.22],[.62,.62],[.74,.4],[.86,.42],[.95,.62],[1,.7]];let i=0;while(i<k.length-2&&k[i+1][0]<=s)i++;const a=k[i],b=k[i+1];return lerp(a[1],b[1],ss(a[0],b[0],s))};
+ const N=90,S=128,g=new T.BufferGeometry(),n=(N+1)*(S+1),p=new Float32Array(n*3),c=new Float32Array(n*3),I=[];for(let j=0;j<N;j++)for(let i=0;i<S;i++){const k=j*(S+1)+i;I.push(k,k+S+1,k+1,k+1,k+S+1,k+S+2)}g.setIndex(I);g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));
+ const U={uI:{value:1}},m=PM(0xffffff,.05,{transparent:true,side:T.DoubleSide,vertexColors:true,clearcoat:1,depthWrite:false});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uI;').replace('#include <opaque_fragment>',`float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),1.7);vec3 kor=mix(vec3(.38,.025,0.),vec3(1.7,.62,.1),pow(1.-fr,2.2)*(.72+.28*vColor.g))*uI;outgoingLight=mix(outgoingLight*.55+vColor*(.25+.9*fr),kor,smoothstep(0.,.9,uI));diffuseColor.a=clamp(mix(.26+.62*fr+.5*smoothstep(.9,2.,outgoingLight.g),.96,uI),0.,1.);\n#include <opaque_fragment>`)};const v=add(gr,g,m);v.frustumCulled=false;v.castShadow=false;
+ const R=[0x0aa5a0,0x1b5fd0,0xe2457a].map(x=>new T.Color(x)),K=new T.Color();
+ const N2=70,O=new T.Object3D(),kv=new T.InstancedMesh(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({color:new T.Color(4,1.6,.4)}),N2),Q=Array.from({length:N2},()=>({x:(r()-.5)*6,z:-6+r()*7,f:r(),v:.4+r(),s:.008+.014*r()}));sc.add(kv);
+ return t=>{const u=ss(-.3,3.7,t),nf=.035*Math.sin(t*PI*2.2)*(1-u),h=lerp(1.25,3.5,ss(0,1,u)),so=1-ss(1.6,4.5,t);U.uI.value=so;gr.rotation.y=t*2.3;
+  for(let j=0,k=0;j<=N;j++){const s=j/N,q=lerp(A(s)*1.35+(s>.9?.09*ss(.9,1,s):0),B(s),ss(.12,1,u))*(1+nf),y=2.15-h+s*h;for(let i=0;i<=S;i++,k++){const a=i/S*2*PI,dal=1+.05*u*Math.sin(a*8+s*5);const X=q*dal*(1-.25*u)+(.0);p[k*3]=Math.cos(a)*X;p[k*3+1]=y+.012*Math.sin(a*3+t*5)*(1-u);p[k*3+2]=-Math.sin(a)*X;const z=.5+.5*Math.sin(a*4+s*9);K.lerpColors(R[0],R[1],s<.5?s*2:1).lerp(R[2],Math.pow(z,3)*.85);c[k*3]=K.r;c[k*3+1]=K.g;c[k*3+2]=K.b}}
+  g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;g.computeVertexNormals();const W=g.attributes.normal;for(let j=0;j<=N;j++){const a=j*(S+1),b=a+S;for(const e of'XYZ'){const s=(W['get'+e](a)+W['get'+e](b))/2;W['set'+e](a,s);W['set'+e](b,s)}}
+  L.position.set(0,1.2,1.2);L.intensity=20*so;Q.forEach((e,i)=>{const y=((e.f+t*.16*e.v)%1);O.position.set(e.x+.3*Math.sin(t*2+i),-2.5+y*8,e.z);O.scale.setScalar(e.s*Math.sin(y*PI));O.updateMatrix();kv.setMatrixAt(i,O.matrix)});kv.instanceMatrix.needsUpdate=true;
+  const s=ss(0,5,t);bak(cam,lerp(-1.6,1,s),lerp(1.6,2,s),lerp(9.2,12.4,s),0,lerp(1.9,1.15,s),0)}}

@@ -2,7 +2,7 @@
 name: render
 on: {push: {branches: [main], paths: [render.txt]}}
 permissions: {contents: write}
-concurrency: {group: render, cancel-in-progress: true}
+concurrency: {group: "render-${{ github.sha }}"}
 jobs:
   list:
     runs-on: ubuntu-latest
@@ -43,4 +43,4 @@ jobs:
         with: {pattern: "v-*", path: docs/v, merge-multiple: true}
       - run: |
           git config user.name render; git config user.email actions@github.com; git add docs/v
-          git diff --cached --quiet || { git commit -qm "Render: $(tr -s ' \n' ' ' < render.txt)"; git pull -q --rebase; git push -q; }
+          git diff --cached --quiet || { git commit -qm "Render: $(tr -s ' \n' ' ' < render.txt)"; for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep 7; done; exit 1; }

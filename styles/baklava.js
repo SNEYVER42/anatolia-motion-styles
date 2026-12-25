@@ -1,0 +1,21 @@
+// Baklava: yufkalar kat kat iner, dilimlenir, şerbet parlar / filo layers stack up, get cut into diamonds and glazed
+import{T,M,PM,RB,PI,add,lat,gunes,ss,cl,lerp,rng,hash,noise,fbm,cv,bak}from'../engine.js';
+export const ayar={fov:30,env:.4,ao:1};
+export default({sc,cam})=>{
+ sc.background=new T.Color(0x123f3c);sc.fog=new T.Fog(0x123f3c,18,46);gunes(sc,0xffe3b4,2.8,-6,8,3,6,5);sc.add(new T.HemisphereLight(0xfff0dc,0x24524c,.25));const r=rng(12);
+ add(sc,new T.PlaneGeometry(200,200),M(0x17504b,.7),0,-.36,0,-PI/2);
+ const ba=M(0xd98550,.26,1);lat(sc,[[0,-.34],[2.95,-.34],[3.12,-.26],[3.2,.12],[3.28,.14],[3.27,.2],[3.13,.18],[3.02,-.2],[2.9,-.24],[0,-.24]],ba,0,128);
+ // yufka katı: buruşuk ince levha; dilimler ayrı ağdır
+ const S=1.72,NK=15,FS=7,kabuk=(k)=>new T.Color().setHSL(.085+.012*hash(k,1),.72,lerp(.62,.5,k/NK));
+ const doku=cv(512,512,(c,w)=>{const d=c.createImageData(w,w);for(let i=0;i<w*w;i++){const x=i%w,y=i/w|0,n=fbm(x*.02,y*.02,5),k=fbm(x*.05+40,y*.05,3),a=ss(.46,.7,n)*.75+.15*k;d.data.set([255-66*a,240-118*a,205-150*a,255],i*4)}c.putImageData(d,0,0)});
+ const dl=[];for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)dl.push([a,b]);
+ // baklava dilimi köşeleri: iki doğrultu, 60 derece
+ const e=.93,U=[Math.cos(.52)*e,Math.sin(.52)*e],W=[Math.cos(.52)*e,-Math.sin(.52)*e],kes=(P,n,d)=>{const o=[];for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],x=A[0]*n[0]+A[1]*n[1]-d,y=B[0]*n[0]+B[1]*n[1]-d;if(x<=0)o.push(A);if(x*y<0){const u=x/(x-y);o.push([lerp(A[0],B[0],u),lerp(A[1],B[1],u)])}}return o};
+ const D=[];for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){const c=[U[0]*i+W[0]*j,U[1]*i+W[1]*j];let P=[[c[0]-(U[0]+W[0])/2,c[1]],[c[0],c[1]-U[1]],[c[0]+(U[0]+W[0])/2,c[1]],[c[0],c[1]+U[1]]];for(const n of[[1,0],[-1,0],[0,1],[0,-1]])P=kes(P,n,S);if(P.length<3)continue;let m=[0,0];P.forEach(p=>{m[0]+=p[0]/P.length;m[1]+=p[1]/P.length});let al=0;P.forEach((p,k)=>{const q=P[(k+1)%P.length];al+=p[0]*q[1]-p[1]*q[0]});if(Math.abs(al)<.06)continue;D.push({P,m})}
+ const mt=[];for(let k=0;k<NK;k++){const fi=k==FS||k==FS+1;mt.push(fi?M(new T.Color(k==FS?0x55761f:0x6b8c2c),.9):PM(kabuk(k),.42,{map:doku,clearcoat:.0,clearcoatRoughness:.12}))}
+ const h=.074,ka=[];for(let k=0;k<NK;k++){const o=new T.Group();sc.add(o);const L=[];D.forEach(({P,m},n)=>{const s=new T.Shape();P.forEach((p,i)=>{const x=p[0]-m[0],y=p[1]-m[1];i?s.lineTo(x,y):s.moveTo(x,y)});const g=new T.ExtrudeGeometry(s,{depth:h*.62,bevelEnabled:false,steps:1});const q=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<q.count;i++){const X=q.getX(i)+m[0],Y=q.getY(i)+m[1],kn=ss(S-.25,S,Math.max(Math.abs(X),Math.abs(Y)));q.setZ(i,q.getZ(i)+.03*(noise(X*2.2+k*3,Y*2.2)-.5)+kn*.045*Math.sin(X*7+Y*6+k*2));uv.setXY(i,X*.28+k*.13+.5,Y*.28+k*.31+.5)}g.rotateX(-PI/2);g.computeVertexNormals();const a=add(o,g,mt[k],m[0],0,-m[1]);L.push(a)});ka.push({o,L,k,a:(hash(k,3)-.5)})}
+ // fıstık tozu
+ const N=2600,O=new T.Object3D(),fz=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),M(0xffffff,.8),N),K=new T.Color(),Q=[];fz.castShadow=true;fz.frustumCulled=false;sc.add(fz);for(let i=0;i<N;i++){const n=Math.floor(r()*D.length),d=D[n],a=r()*2*PI,q=Math.sqrt(-2*Math.log(1-r()*.95))*.13;K.setHSL(.24+.04*r(),.6,.3+.16*r());fz.setColorAt(i,K);Q.push({n,x:Math.cos(a)*q*1.2,z:Math.sin(a)*q*.75,h:.02+.055*Math.exp(-q*q*40)*r(),b:3.45+r()*.8,s:.011+.017*r(),f:r()*6})}
+ return t=>{const ks=ss(2.55,3.3,t),ac=ks*.05,ser=ss(3.5,4.4,t);for(const{o,L,k,a}of ka){const b=-.75+k*.19,u=cl((t-b)/.42),z=1-u*u,v=t-b-.42;o.visible=u>0;o.position.set(a*z*1.2,k*h+z*3.4+(v>0?.05*Math.exp(-v*9)*Math.sin(v*24):0),0);o.rotation.set(z*a*.7,z*a*1.6,z*.25*(a>0?1:-1));L.forEach((q,i)=>{const m=D[i].m;q.position.set(m[0]*(1+ac),0,-m[1]*(1+ac))});if(mt[k].isMeshPhysicalMaterial){mt[k].clearcoat=ser;mt[k].roughness=lerp(.5,.3,ser)}}
+  const yu=NK*h-.015;Q.forEach((p,i)=>{const m=D[p.n].m,q=t-p.b,T0=.55;if(q<0){O.scale.setScalar(0)}else{const u=Math.min(1,q/T0);O.position.set(m[0]*(1+ac)+p.x,yu+p.h+(1-u*u)*2.6,-m[1]*(1+ac)+p.z);O.rotation.set(p.f+q*(u<1?6:0),p.f*2,p.f);O.scale.setScalar(p.s)}O.updateMatrix();fz.setMatrixAt(i,O.matrix)});fz.instanceMatrix.needsUpdate=true;
+  const s=ss(0,5,t),c=lerp(-.7,.5,s),d=lerp(20,19.5,s),e=lerp(.5,.85,s);bak(cam,Math.sin(c)*d*Math.cos(e),Math.sin(e)*d,Math.cos(c)*d*Math.cos(e),0,.35,0)}}
