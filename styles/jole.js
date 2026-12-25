@@ -1,0 +1,23 @@
+// Jöle: kalıp kalkar, çok katlı jöle titrer / a mould lifts off a layered jelly that keeps wobbling; a cherry drops on top
+import{T,M,PM,V,PI,add,lat,cv,gunes,ss,cl,lerp,rng,bak}from'../engine.js';
+export const ayar={fov:30,env:.7,ao:.35,bloom:.12};
+export default({sc,cam})=>{
+ sc.background=new T.Color(0x3fb5a8);sc.fog=new T.Fog(0x3fb5a8,24,60);gunes(sc,0xfff2dc,2.4,-5,8,5,6,6);sc.add(new T.HemisphereLight(0xffffff,0x2a8a80,.35));add(sc,new T.PlaneGeometry(200,200),M(0x38a598,.75),0,-.62,0,-PI/2);
+ const po=PM(0xffffff,.18,{clearcoat:1});lat(sc,[[0,-.6],[.8,-.6],[.85,-.5],[.5,-.36],[.45,-.22],[1.2,-.12],[2.5,.02],[2.72,.14],[2.7,.18],[2.4,.1],[1.2,.0],[0,-.01]],po,0,128);
+ // yivli gövde kesiti: y 0..2.3
+ const H=2.35,rp=y=>{const u=y/H;return 1.78-.52*u-.0+(-.95*Math.pow(cl((u-.86)/.14),2.4))},yiv=(a,u)=>1+.085*Math.cos(a*12)*(1-ss(.84,1,u))*(1-.3*u),NA=192,NY=90,g=new T.BufferGeometry(),n=(NY+1)*(NA+1),p0=new Float32Array(n*3),p=new Float32Array(n*3),c=new Float32Array(n*3),I=[];
+ const RK=[0xe0203f,0xf07a18,0xf5c21c,0x35b045].map(x=>new T.Color(x)),K=new T.Color();for(let j=0,k=0;j<=NY;j++){const u=j/NY,yy=u<.86?u/.86*.86*H:H*(.86+.14*Math.sin((u-.86)/.14*PI/2)),R=j==NY?.0001:u<.86?rp(yy):lerp(rp(.86*H),0,1-Math.cos((u-.86)/.14*PI/2));for(let i=0;i<=NA;i++,k++){const a=i/NA*2*PI,q=R*yiv(a,u);p0.set([Math.cos(a)*q,yy,-Math.sin(a)*q],k*3);const v=yy/H*4,b=Math.min(3,Math.floor(v)),f=v-b;K.copy(RK[b]);if(b<3)K.lerp(RK[b+1],ss(.93,1.02,f));c.set([K.r,K.g,K.b],k*3)}}for(let j=0;j<NY;j++)for(let i=0;i<NA;i++){const k=j*(NA+1)+i;I.push(k,k+1,k+NA+1,k+1,k+NA+2,k+NA+1)}g.setIndex(I);g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));
+ const jm=PM(0xffffff,.06,{vertexColors:true,clearcoat:1,clearcoatRoughness:.02,transparent:true});jm.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`float nv=abs(dot(normalize(vViewPosition),normal));vec3 ic=vColor*(.28+.75*pow(nv,1.4));outgoingLight=outgoingLight-totalDiffuse*.62+ic*.6;diffuseColor.a=mix(.97,.8,pow(nv,2.));\n#include <opaque_fragment>`)};const jo=add(sc,g,jm);jo.frustumCulled=false;
+ // içteki meyveler
+ const r=rng(6),my=[];for(let i=0;i<16;i++){const a=i*2.4,q=.35+.75*r(),y=.35+1.35*(i/16),m=add(sc,new T.SphereGeometry(.15,20,14),PM([0xb01030,0xffe9a8,0x5a1a6a][i%3],.4),0,0,0);my.push({m,x:Math.cos(a)*q,y,z:Math.sin(a)*q})}
+ // kalıp
+ const kl=new T.Group();sc.add(kl);{const G=new T.BufferGeometry(),P=new Float32Array(n*3);for(let i=0;i<n;i++){const x=p0[i*3],y=p0[i*3+1],z=p0[i*3+2],q=Math.hypot(x,z)||1;P.set([x*(1+.06/q),y*1.03+.03,z*(1+.06/q)],i*3)}G.setIndex(I);G.setAttribute('position',new T.BufferAttribute(P,3));G.computeVertexNormals();const cu=M(0xd9824a,.22,1,{side:T.DoubleSide});add(kl,G,cu);add(kl,new T.TorusGeometry(1.95,.07,16,96),cu,0,.03,0,PI/2);add(kl,new T.TorusGeometry(.3,.05,14,40),cu,0,2.68,0)}
+ // kiraz ve damla krema
+ const kz=new T.Group();sc.add(kz);const kg=new T.SphereGeometry(.36,40,28),kp=kg.attributes.position;for(let i=0;i<kp.count;i++){const y=kp.getY(i),q=Math.hypot(kp.getX(i),kp.getZ(i));if(y>0)kp.setY(i,y-.13*Math.exp(-q*q*40))}kg.computeVertexNormals();add(kz,kg,PM(0xb80a20,.08,{clearcoat:1}));add(kz,new T.TubeGeometry(new T.CatmullRomCurve3([V(0,.22,0),V(.03,.6,0),V(.2,1,.05),V(.42,1.22,.05)]),24,.022,8),M(0x5a7a22,.6));
+ const e=V();
+ // titreşim: sönen yay + küçük sürekli salınım
+ const TK=1.05,TD=2.95;const say=t=>{const A=Math.max(0,t-TK),B=Math.max(0,t-TD),w=t>TK?.23*Math.exp(-A*1.15)*Math.sin(A*13)+.03*Math.sin(A*9)*Math.min(1,A):0,d=t>TK?.12*Math.exp(-A*1.5)*Math.sin(A*17+.5):0,k=t>TD?-.26*Math.exp(-B*2.6)*Math.cos(B*16)*Math.min(1,B*30):0;return[w,d+k,.14*Math.exp(-A*1.3)*Math.sin(A*11+1)*(t>TK)]},buk=(x,y,z,S,o)=>{const u=y/H,[w,d,v]=S,sy=1+d*.62,f=1-d*.5*Math.sin(PI*Math.min(1,u*.8+.1));return o.set(x*f+w*u*u*1.35+.05*w*Math.sin(u*9),y*sy,z*f+v*u*u*1.2)};
+ return t=>{const S=say(t);for(let i=0;i<n;i++){buk(p0[i*3],p0[i*3+1],p0[i*3+2],S,e);p[i*3]=e.x;p[i*3+1]=e.y+.03;p[i*3+2]=e.z}g.attributes.position.needsUpdate=true;g.computeVertexNormals();const W=g.attributes.normal;for(let j=0;j<=NY;j++){const a=j*(NA+1),b=a+NA;for(const e of'XYZ'){const s=(W['get'+e](a)+W['get'+e](b))/2;W['set'+e](a,s);W['set'+e](b,s)}}my.forEach(({m,x,y,z})=>{buk(x,y,z,S,e);m.position.copy(e)});
+  const kk=Math.pow(cl((t-.45)/1.35),2.1);kl.position.set(kk*2.2,kk*7.5+(t<.5?.03*Math.sin(t*50)*ss(.1,.4,t):0),0);kl.rotation.z=-.35*kk;
+  buk(0,H,0,S,e);const q=t-TD,yy=q<0?e.y+.33+.5*20*q*q:e.y+.33;kz.position.set(e.x,yy,e.z);kz.visible=t>1.6;kz.rotation.set(0,.4,q>0?-.5*S[0]*2:.25);
+  const s=ss(0,5,t),a=lerp(-.35,.3,s);bak(cam,Math.sin(a)*20.5,lerp(6.4,5.6,s),Math.cos(a)*20.5,0,1.35,0)}}
