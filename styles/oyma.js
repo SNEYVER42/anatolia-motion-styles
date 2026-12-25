@@ -1,0 +1,25 @@
+// Ahşap oyma: iskarpela gül motifini yaprak yaprak oyar / a chisel carves a chip-carved rosette, curls of wood fly off
+import{T,M,PM,V,RB,PI,add,lat,ahsap,gunes,ss,cl,lerp,rng,noise,bak}from'../engine.js';
+export const ayar={fov:30,env:.35,ao:.8};
+export default({sc,cam})=>{
+ sc.background=new T.Color(0x3a2a20);sc.fog=new T.Fog(0x3a2a20,24,60);gunes(sc,0xfff0d6,3,-8,6,-3,6,4);sc.add(new T.HemisphereLight(0xffffff,0x5a4030,.35));const wrap=(m,a,b)=>{m.wrapS=m.wrapT=T.RepeatWrapping;m.repeat.set(a,b);return m};
+ add(sc,new T.PlaneGeometry(120,120),M(0xffffff,.8,0,{map:wrap(ahsap(0x33231a,0x4a3224),18,18)}),0,-.42,0,-PI/2);const G=new T.Group();G.rotation.x=-PI/2;sc.add(G);const r=rng(12);
+ // yaprak oyuklar: merkez, yön, boy, en, başlangıç, süre
+ const Y=[],D=.4;for(let i=0;i<12;i++){const a=PI/2-i*PI/6;Y.push({x:Math.cos(a)*.3,y:Math.sin(a)*.3,a,l:1.28,w:.215,b:-.12+i*D,s:.29,alet:1})}
+ for(let i=0;i<24;i++){const a=(i+.5)*PI/12;Y.push({x:Math.cos(a)*1.72-Math.sin(a)*-.18,y:Math.sin(a)*1.72-Math.cos(a)*.18,a:a+PI/2,l:.36,w:.085,b:-9,s:.1})}
+ for(let i=0;i<8;i++){const a=i*PI/4;Y.push({x:Math.cos(a)*.03,y:Math.sin(a)*.03,a,l:.2,w:.045,b:-9,s:.1})}
+ for(const sx of[-1,1])for(const sy of[-1,1])for(let k=0;k<5;k++){const a=Math.atan2(-sy,-sx)+(k-2)*.36;Y.push({x:sx*1.93,y:sy*2.62,a,l:k==2?.9:.72,w:.12,b:-9,s:.1})}
+ for(const sy of[-1,1])for(let i=0;i<9;i++)Y.push({x:-1.06+i*.265,y:sy*2.5,a:PI/2,l:.24,w:.075,b:-9,s:.1});
+ const NX=280,NY=360,WX=4.3,WY=5.5,g=new T.PlaneGeometry(WX,WY,NX,NY),p=g.attributes.position,n=p.count,dr=new Float32Array(n),tv=new Float32Array(n).fill(-9),c=new Float32Array(n*3),et=[];
+ for(let i=0;i<n;i++){const x=p.getX(i),y=p.getY(i);for(const q of Y){const dx=x-q.x,dy=y-q.y,u=(dx*Math.cos(q.a)+dy*Math.sin(q.a))/q.l;if(u<=0||u>=1)continue;const v=Math.abs(-dx*Math.sin(q.a)+dy*Math.cos(q.a)),w=q.w*Math.pow(Math.sin(PI*Math.pow(u,1.15)),.8);if(v<w){const d=(1-v/w)*w*1.05;if(d>dr[i]){dr[i]=d;tv[i]=q.b+u*q.s}}}const R=Math.hypot(x,y);for(const k of[1.62,2.0]){const e=Math.abs(R-k);if(e<.035&&dr[i]==0){dr[i]=(1-e/.035)*.035}}if(dr[i]>0)et.push(i)}
+ c.fill(1);const K0=[.46,.37,.32];for(let i=0;i<n;i++)c.set(K0,i*3);g.setAttribute('color',new T.BufferAttribute(c,3));const wm=ahsap(0xb98250,0xe2b27a);add(G,g,M(0xffffff,.55,0,{map:wm,vertexColors:true}));const yn=M(0x7a5236,.6,0,{map:wm});add(G,new T.BoxGeometry(WX,WY,.16),yn,0,0,-.34);for(const s of[-1,1]){add(G,new T.BoxGeometry(.03,WY+.06,.42),yn,s*(WX/2+.015),0,-.211);add(G,new T.BoxGeometry(WX,.03,.42),yn,0,s*(WY/2+.015),-.211)}
+ // iskarpela
+ const is=new T.Group();G.add(is);{const ce=M(0xdfe4e8,.2,1),s=new T.Shape();s.moveTo(-.11,.0);s.quadraticCurveTo(0,-.06,.11,0);s.lineTo(.09,.5);s.lineTo(.05,.9);s.lineTo(-.05,.9);s.lineTo(-.09,.5);add(is,new T.ExtrudeGeometry(s,{depth:.045,bevelEnabled:false}).rotateX(PI/2),ce);const h=new T.Group();h.position.z=.86;h.rotation.x=PI/2;is.add(h);lat(h,[[0,0],[.085,0],[.1,.12],[.075,.18]],M(0xd9a441,.25,1),0,32);lat(h,[[.07,.16],[.14,.35],[.17,.75],[.13,1.15],[.16,1.4],[.13,1.52],[0,1.55]],PM(0x8a2a18,.3,{clearcoat:.8}),0,40)}
+ const B=V(),X=V(),Z=V(),MM=new T.Matrix4();
+ // talaş
+ const N=84,ta=new T.InstancedMesh(new T.TorusGeometry(.075,.022,5,16,4.6).scale(1,1,1.6),M(0xf0c88e,.7,0,{side:T.DoubleSide}),N),O=new T.Object3D();ta.castShadow=true;ta.frustumCulled=false;G.add(ta);const Q=Array.from({length:N},(_,i)=>{const q=Y[i%12],u=(i/12|0)/(N/12),x=q.x+Math.cos(q.a)*q.l*u,y=q.y+Math.sin(q.a)*q.l*u,s=r()<.5?-1:1,k=1.6+2.6*r();return{b:q.b+u*q.s,x,y,vx:Math.cos(q.a)*k*.7-Math.sin(q.a)*s*k*.6,vy:Math.sin(q.a)*k*.7+Math.cos(q.a)*s*k*.6,vz:1.6+2*r(),s:.55+.7*r(),r:r()*6}});
+ return t=>{for(const i of et){const e=ss(-.01,.05,t-tv[i]);p.setZ(i,-dr[i]*e);c[i*3]=lerp(K0[0],1.12,e);c[i*3+1]=lerp(K0[1],1.05,e);c[i*3+2]=lerp(K0[2],.95,e)}p.needsUpdate=g.attributes.color.needsUpdate=true;g.computeVertexNormals();
+  const f=Math.min(11,Math.max(0,Math.floor((t-Y[0].b)/D))),q=Y[f],k=(t-q.b),nx=Y[Math.min(11,f+1)];let x,y,z,a=q.a;if(k<q.s){const u=k/q.s,w=q.w*Math.sin(PI*u);x=q.x+Math.cos(a)*q.l*u;y=q.y+Math.sin(a)*q.l*u;z=-w*.75}else{const v=ss(0,1,(k-q.s)/(D-q.s)),x0=q.x+Math.cos(a)*q.l,y0=q.y+Math.sin(a)*q.l;if(f<11){x=lerp(x0,nx.x,v);y=lerp(y0,nx.y,v);z=.55*Math.sin(PI*v);a=lerp(q.a,nx.a,v)}else{const w=Math.min(1,(k-q.s)/.5);x=x0+w*.8;y=y0+.4*w;z=1.1*w}}
+  Z.set(-Math.cos(a)*.62,-Math.sin(a)*.62,.78).normalize();B.set(-Math.sin(a),Math.cos(a),0);X.crossVectors(Z,B).normalize();is.matrixAutoUpdate=false;is.matrix.copy(MM.makeBasis(B,X,Z)).setPosition(x,y,z);
+  Q.forEach((o,i)=>{const w=t-o.b;if(w<0)O.scale.setScalar(0);else{let te=o.vz/4.5;const dis=Math.abs(o.x+o.vx*te)>WX/2||Math.abs(o.y+o.vy*te)>WY/2,ze=dis?-.37:.05;te=(o.vz+Math.sqrt(o.vz*o.vz+18*(.05-ze)))/9;const e=Math.min(w,te);O.position.set(o.x+o.vx*e,o.y+o.vy*e,.05+o.vz*e-4.5*e*e);O.rotation.set(o.r+e*9,o.r*2+e*6,o.r*3);O.scale.setScalar(o.s*Math.min(1,.3+w*8))}O.updateMatrix();ta.setMatrixAt(i,O.matrix)});ta.instanceMatrix.needsUpdate=true;
+  const s=ss(0,5,t),b=lerp(-.2,.2,s);bak(cam,Math.sin(b)*10,lerp(15,16.2,s),lerp(8.6,9.4,s),0,0,.1)}}
